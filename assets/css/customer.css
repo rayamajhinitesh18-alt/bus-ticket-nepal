@@ -1,0 +1,158 @@
+/**
+ * Customer booking — seat map and confirmation styles
+ */
+
+.seat-map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 0.875rem;
+    color: var(--nbt-muted, #6c757d);
+}
+
+.seat-legend {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 0.25rem;
+    margin-right: 0.35rem;
+    vertical-align: middle;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.seat-legend-available {
+    background-color: #198754;
+}
+
+.seat-legend-booked {
+    background-color: #dc3545;
+}
+
+.seat-legend-selected {
+    background-color: #0d6efd;
+}
+
+.seat-map-container {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 0.5rem;
+    padding: 1.25rem;
+}
+
+.seat-map-driver {
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--nbt-muted, #6c757d);
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px dashed #dee2e6;
+}
+
+.seat-map {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-width: 320px;
+    margin: 0 auto;
+}
+
+.seat-map-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.seat-group {
+    display: flex;
+    gap: 0.35rem;
+}
+
+.seat-aisle {
+    width: 2rem;
+    flex-shrink: 0;
+}
+
+.seat-btn {
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    font-size: 0.7rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+    border-radius: 0.35rem;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.seat-btn:not(:disabled):hover {
+    transform: scale(1.05);
+    box-shadow: 0 0.125rem 0.375rem rgba(0, 0, 0, 0.15);
+}
+
+.seat-available {
+    background-color: #198754;
+    color: #fff;
+    border-color: #157347;
+}
+
+.seat-booked {
+    background-color: #dc3545;
+    color: #fff;
+    border-color: #bb2d3b;
+    cursor: not-allowed;
+    opacity: 0.85;
+}
+
+.seat-selected {
+    background-color: #0d6efd;
+    color: #fff;
+    border-color: #0a58ca;
+}
+
+.confirmation-icon {
+    font-size: 4rem;
+    line-height: 1;
+}
+
+.confirmation-card {
+    overflow: hidden;
+}
+
+.confirmation-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.confirmation-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--nbt-muted, #6c757d);
+}
+
+.confirmation-value {
+    font-weight: 500;
+}
+
+.customer-dash-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.customer-dash-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.08);
+}
+
+@media (max-width: 575.98px) {
+    .seat-btn {
+        width: 2.25rem;
+        height: 2.25rem;
+        font-size: 0.65rem;
+    }
+
+    .seat-map {
+        max-width: 100%;
+    }
+}

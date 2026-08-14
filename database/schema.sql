@@ -94,6 +94,7 @@ CREATE TABLE buses (
     bus_number     VARCHAR(30)   NOT NULL,
     bus_type       ENUM('AC Seater', 'Non-AC Seater', 'AC Sleeper', 'Non-AC Sleeper') NOT NULL,
     total_seats    INT UNSIGNED  NOT NULL DEFAULT 40,
+    seat_layout    ENUM('30_seater', '42_seater', 'luxury') NOT NULL DEFAULT '42_seater',
     status         ENUM('active', 'inactive') NOT NULL DEFAULT 'active',
     created_at     TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at     TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

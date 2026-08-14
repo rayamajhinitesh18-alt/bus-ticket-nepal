@@ -10,9 +10,12 @@
  */
 
 require_once __DIR__ . '/../includes/init.php';
+require_once __DIR__ . '/../includes/customer/seat-layouts.php';
 
 $ownerEmail = 'owner@nepalbus.com';
 $ownerPass  = 'Owner@12345';
+$layout     = '30_seater';
+$seatLabels = seat_layout_all_numbers($layout);
 
 try {
     db()->beginTransaction();
@@ -55,24 +58,49 @@ try {
 
     if (!$bus) {
         db_execute(
-            'INSERT INTO buses (owner_id, bus_name, bus_number, bus_type, total_seats, status)
-             VALUES (?, ?, ?, ?, ?, ?)',
-            [$ownerId, 'Saptakoshi Deluxe', 'BA-1-KHA-1001', 'AC Sleeper', 30, 'active']
+            'INSERT INTO buses (owner_id, bus_name, bus_number, bus_type, total_seats, seat_layout, status)
+             VALUES (?, ?, ?, ?, ?, ?, ?)',
+            [$ownerId, 'Saptakoshi Deluxe', 'BA-1-KHA-1001', 'AC Sleeper', count($seatLabels), $layout, 'active']
         );
         $busId = (int) db_last_insert_id();
         echo "Bus created.\n";
 
-        for ($i = 1; $i <= 30; $i++) {
-            $type = ($i % 3 === 0) ? 'aisle' : 'window';
+        foreach ($seatLabels as $index => $seatNumber) {
+            $type = ($index % 3 === 0) ? 'aisle' : 'window';
             db_execute(
                 'INSERT INTO seats (bus_id, seat_number, seat_type) VALUES (?, ?, ?)',
-                [$busId, (string) $i, $type]
+                [$busId, $seatNumber, $type]
             );
         }
-        echo "30 seats created.\n";
+        echo count($seatLabels) . " layout seats created ({$layout}).\n";
     } else {
         $busId = (int) $bus['bus_id'];
         echo "Bus already exists.\n";
+
+        db_execute(
+            'UPDATE buses SET total_seats = ?, seat_layout = ? WHERE bus_id = ?',
+            [count($seatLabels), $layout, $busId]
+        );
+
+        $existingSeats = db_fetch_all(
+            'SELECT seat_number FROM seats WHERE bus_id = ?',
+            [$busId]
+        );
+        $existingNumbers = array_column($existingSeats, 'seat_number');
+
+        foreach ($seatLabels as $index => $seatNumber) {
+            if (in_array($seatNumber, $existingNumbers, true)) {
+                continue;
+            }
+
+            $type = ($index % 3 === 0) ? 'aisle' : 'window';
+            db_execute(
+                'INSERT INTO seats (bus_id, seat_number, seat_type) VALUES (?, ?, ?)',
+                [$busId, $seatNumber, $type]
+            );
+        }
+
+        echo "Bus layout synced to {$layout}.\n";
     }
 
     // --- Sample trip (Kathmandu → Pokhara) ---
