@@ -195,3 +195,112 @@ function csrf_field(): string
 {
     return '<input type="hidden" name="csrf_token" value="' . e(csrf_token()) . '">';
 }
+
+/**
+ * Pagination metadata for list queries.
+ */
+function paginate(int $total, int $page, int $perPage = 10): array
+{
+    $perPage    = max(1, $perPage);
+    $totalPages = max(1, (int) ceil($total / $perPage));
+    $page       = max(1, min($page, $totalPages));
+    $offset     = ($page - 1) * $perPage;
+
+    return [
+        'page'        => $page,
+        'per_page'    => $perPage,
+        'total'       => $total,
+        'total_pages' => $totalPages,
+        'offset'      => $offset,
+    ];
+}
+
+/**
+ * Format duration in minutes for display (e.g. "6h 30m").
+ */
+function format_duration(?int $minutes): string
+{
+    if ($minutes === null || $minutes <= 0) {
+        return '—';
+    }
+
+    $hours = intdiv($minutes, 60);
+    $mins  = $minutes % 60;
+
+    if ($hours > 0 && $mins > 0) {
+        return sprintf('%dh %dm', $hours, $mins);
+    }
+
+    if ($hours > 0) {
+        return sprintf('%dh', $hours);
+    }
+
+    return sprintf('%dm', $mins);
+}
+
+/**
+ * Render Bootstrap pagination links.
+ */
+function render_pagination(array $pagination, string $baseUrl, array $queryParams = []): string
+{
+    if ($pagination['total_pages'] <= 1) {
+        return '';
+    }
+
+    $current = $pagination['page'];
+    $total   = $pagination['total_pages'];
+    $html    = '<nav aria-label="Page navigation"><ul class="pagination pagination-sm mb-0 justify-content-center">';
+
+    $buildUrl = static function (int $page) use ($baseUrl, $queryParams): string {
+        $params = array_merge($queryParams, ['page' => $page]);
+        $params = array_filter($params, static fn ($v) => $v !== '' && $v !== null);
+        $query  = http_build_query($params);
+
+        return $baseUrl . ($query !== '' ? '?' . $query : '');
+    };
+
+    $html .= sprintf(
+        '<li class="page-item%s"><a class="page-link" href="%s" data-page="%d">Previous</a></li>',
+        $current <= 1 ? ' disabled' : '',
+        $current <= 1 ? '#' : e($buildUrl($current - 1)),
+        max(1, $current - 1)
+    );
+
+    $start = max(1, $current - 2);
+    $end   = min($total, $current + 2);
+
+    for ($i = $start; $i <= $end; $i++) {
+        $html .= sprintf(
+            '<li class="page-item%s"><a class="page-link" href="%s" data-page="%d">%d</a></li>',
+            $i === $current ? ' active' : '',
+            e($buildUrl($i)),
+            $i,
+            $i
+        );
+    }
+
+    $html .= sprintf(
+        '<li class="page-item%s"><a class="page-link" href="%s" data-page="%d">Next</a></li>',
+        $current >= $total ? ' disabled' : '',
+        $current >= $total ? '#' : e($buildUrl($current + 1)),
+        min($total, $current + 1)
+    );
+
+    $html .= '</ul></nav>';
+
+    return $html;
+}
+
+/**
+ * Map user status to Bootstrap badge class.
+ */
+function status_badge_class(string $status): string
+{
+    return match ($status) {
+        'active', 'scheduled', 'approved', 'confirmed' => 'success',
+        'pending', 'awaiting_verification', 'submitted' => 'warning',
+        'blocked', 'cancelled', 'inactive', 'rejected', 'suspended', 'expired' => 'danger',
+        'completed', 'departed', 'used' => 'secondary',
+        default => 'info',
+    };
+}

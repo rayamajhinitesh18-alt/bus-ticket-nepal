@@ -34,9 +34,18 @@ function is_customer(): bool
 /**
  * Require login; redirect to home if not authenticated.
  */
+function is_ajax_request(): bool
+{
+    return isset($_SERVER['HTTP_X_REQUESTED_WITH'])
+        && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
+}
+
 function require_login(): void
 {
     if (!is_logged_in()) {
+        if (is_ajax_request()) {
+            json_response(['error' => 'Authentication required.'], 401);
+        }
         set_flash('warning', 'Please log in to continue.');
         redirect(url());
     }
@@ -50,6 +59,9 @@ function require_role(string $role): void
     require_login();
 
     if (!has_role($role)) {
+        if (is_ajax_request()) {
+            json_response(['error' => 'You do not have permission to access that resource.'], 403);
+        }
         set_flash('danger', 'You do not have permission to access that page.');
         redirect_to_dashboard();
     }
