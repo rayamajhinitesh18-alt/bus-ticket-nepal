@@ -5,6 +5,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     initRouteSearch();
     initSeatBooking();
+    initPaymentPage();
 });
 
 function initRouteSearch() {

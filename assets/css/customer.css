@@ -156,3 +156,74 @@
         max-width: 100%;
     }
 }
+
+/* Payment page */
+.payment-qr-image {
+    max-width: 220px;
+}
+
+.payment-proof-preview {
+    max-height: 280px;
+    object-fit: contain;
+}
+
+.payment-summary-list dt {
+    font-size: 0.8rem;
+    color: var(--nbt-muted, #6c757d);
+}
+
+.payment-summary-list dd {
+    font-weight: 500;
+}
+
+/* Ticket */
+.ticket-card {
+    max-width: 900px;
+}
+
+.ticket-card-header {
+    background: linear-gradient(135deg, #0d6efd, #0a58ca);
+    color: #fff;
+}
+
+.ticket-brand {
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.ticket-number code {
+    color: #fff;
+    font-size: 0.95rem;
+}
+
+.ticket-qr {
+    max-width: 180px;
+}
+
+.ticket-details dt {
+    font-size: 0.8rem;
+    color: var(--nbt-muted, #6c757d);
+}
+
+/* Receipt — print-friendly */
+.receipt-card {
+    max-width: 800px;
+}
+
+@media print {
+    .navbar,
+    footer,
+    .d-print-none {
+        display: none !important;
+    }
+
+    main {
+        padding: 0 !important;
+    }
+
+    .receipt-card {
+        box-shadow: none !important;
+        border: 1px solid #dee2e6 !important;
+        max-width: 100%;
+    }
+}

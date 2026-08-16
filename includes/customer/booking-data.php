@@ -258,7 +258,8 @@ function customer_bookings_fetch(int $customerId, string $search, int $page, int
                    t.travel_date, t.departure_time,
                    r.source, r.destination,
                    b.bus_name,
-                   p.payment_status,
+                   p.payment_id, p.payment_status, p.payment_proof, p.screenshot_path,
+                   p.verification_notes,
                    (
                        SELECT GROUP_CONCAT(s.seat_number ORDER BY s.seat_number SEPARATOR ', ')
                        FROM booking_seats bs

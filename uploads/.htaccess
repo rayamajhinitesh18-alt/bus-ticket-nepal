@@ -1,8 +1,20 @@
-# Prevent direct script execution in uploads folder
+# Allow static images; block script execution
 <IfModule mod_authz_core.c>
-    Require all denied
+    <FilesMatch "\.(?i:jpe?g|png|gif|webp)$">
+        Require all granted
+    </FilesMatch>
+    <FilesMatch "\.(?i:php|phtml|php3|php4|php5|phar)$">
+        Require all denied
+    </FilesMatch>
 </IfModule>
 
 <IfModule !mod_authz_core.c>
-    Deny from all
+    <FilesMatch "\.(?i:jpe?g|png|gif|webp)$">
+        Allow from all
+    </FilesMatch>
+    <FilesMatch "\.(?i:php|phtml|php3|php4|php5|phar)$">
+        Deny from all
+    </FilesMatch>
 </IfModule>
+
+Options -Indexes

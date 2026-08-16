@@ -7,7 +7,7 @@ define('APP_NAME', 'Nepal Bus Ticket');
 define('APP_TAGLINE', 'Book bus tickets across Nepal with ease');
 
 // Adjust if your XAMPP virtual host or folder name differs.
-define('BASE_URL', 'http://localhost/nepal-bus-ticket/');
+define('BASE_URL', 'http://localhost/bus-ticket-nepal/');
 define('BASE_PATH', dirname(__DIR__));
 
 define('UPLOAD_PATH', BASE_PATH . '/uploads/');

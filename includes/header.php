@@ -31,6 +31,19 @@ $bodyClass = $bodyClass ?? '';
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav me-auto align-items-lg-center gap-lg-1">
+                <?php if (is_logged_in() && is_customer()) : ?>
+                    <li class="nav-item">
+                        <a class="nav-link" href="<?= url('customer/') ?>">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="<?= url('customer/search.php') ?>">Search Trips</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="<?= url('customer/bookings.php') ?>">My Bookings</a>
+                    </li>
+                <?php endif; ?>
+            </ul>
             <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
                 <li class="nav-item">
                     <a class="nav-link" href="<?= url() ?>">Home</a>

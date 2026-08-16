@@ -12,7 +12,7 @@
                 <th>Booking Status</th>
                 <th>Payment Status</th>
                 <th>Booking Date</th>
-                <th class="text-end">Action</th>
+                <th class="text-end">Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -25,6 +25,12 @@
                     $tripLabel = e($row['source']) . ' → ' . e($row['destination'])
                         . ' (' . e(format_date($row['travel_date'])) . ')';
                     $paymentStatus = $row['payment_status'] ?? 'pending';
+                    $bookingId     = (int) $row['booking_id'];
+                    $proofUrl      = payment_proof_url($row);
+                    $isApproved    = $paymentStatus === 'approved' && ($row['booking_status'] ?? '') === 'confirmed';
+                    $canPay        = in_array($paymentStatus, ['pending', 'rejected'], true)
+                        && ($row['booking_status'] ?? '') === 'pending';
+                    $canViewProof  = in_array($paymentStatus, ['submitted', 'approved', 'rejected'], true) && $proofUrl;
                 ?>
                     <tr>
                         <td><code><?= e($row['booking_code']) ?></code></td>
@@ -43,13 +49,42 @@
                             <span class="badge text-bg-<?= status_badge_class($paymentStatus) ?>">
                                 <?= e(payment_status_label($paymentStatus)) ?>
                             </span>
+                            <?php if ($paymentStatus === 'submitted') : ?>
+                                <small class="d-block text-muted">Pending verification</small>
+                            <?php elseif ($paymentStatus === 'rejected' && !empty($row['verification_notes'])) : ?>
+                                <small class="d-block text-danger"><?= e($row['verification_notes']) ?></small>
+                            <?php endif; ?>
                         </td>
                         <td><?= e(format_date(substr($row['created_at'], 0, 10))) ?></td>
                         <td class="text-end">
-                            <a href="<?= url('customer/booking-confirmation.php?booking_id=' . (int) $row['booking_id']) ?>"
-                               class="btn btn-outline-primary btn-sm">
-                                <i class="bi bi-eye"></i> View
-                            </a>
+                            <div class="btn-group btn-group-sm flex-wrap justify-content-end">
+                                <?php if ($canPay) : ?>
+                                    <a href="<?= url('customer/payment.php?booking_id=' . $bookingId) ?>"
+                                       class="btn btn-primary">
+                                        <i class="bi bi-credit-card"></i> Pay Now
+                                    </a>
+                                <?php endif; ?>
+                                <?php if ($canViewProof) : ?>
+                                    <a href="<?= e($proofUrl) ?>" target="_blank" rel="noopener"
+                                       class="btn btn-outline-secondary">
+                                        <i class="bi bi-image"></i> View Proof
+                                    </a>
+                                <?php endif; ?>
+                                <?php if ($isApproved) : ?>
+                                    <a href="<?= url('customer/ticket.php?booking_id=' . $bookingId) ?>"
+                                       class="btn btn-outline-success">
+                                        <i class="bi bi-ticket-perforated"></i> Ticket
+                                    </a>
+                                    <a href="<?= url('customer/receipt.php?booking_id=' . $bookingId) ?>"
+                                       class="btn btn-outline-primary">
+                                        <i class="bi bi-receipt"></i> Receipt
+                                    </a>
+                                <?php endif; ?>
+                                <a href="<?= url('customer/booking-confirmation.php?booking_id=' . $bookingId) ?>"
+                                   class="btn btn-outline-secondary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </div>
                         </td>
                     </tr>
                 <?php endforeach; ?>

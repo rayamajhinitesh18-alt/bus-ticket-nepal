@@ -262,7 +262,8 @@ CREATE TABLE payments (
     payment_method   ENUM('esewa', 'khalti', 'fonepay', 'bank_transfer') NOT NULL DEFAULT 'esewa',
     amount           DECIMAL(10,2) NOT NULL,
     transaction_ref  VARCHAR(100) DEFAULT NULL COMMENT 'Customer-entered reference/transaction ID',
-    screenshot_path  VARCHAR(255) DEFAULT NULL COMMENT 'Uploaded payment proof image',
+    screenshot_path  VARCHAR(255) DEFAULT NULL COMMENT 'Legacy uploaded proof path (use payment_proof)',
+    payment_proof    VARCHAR(255) DEFAULT NULL COMMENT 'Uploaded payment proof image path',
     payment_status   ENUM(
         'pending',    -- awaiting customer screenshot upload
         'submitted',  -- screenshot uploaded, awaiting admin review
@@ -270,15 +271,18 @@ CREATE TABLE payments (
         'rejected',   -- admin rejected the payment proof
         'refunded'
     ) NOT NULL DEFAULT 'pending',
-    verified_by      INT UNSIGNED DEFAULT NULL COMMENT 'Admin user_id who approved/rejected',
-    verified_at      DATETIME     NULL DEFAULT NULL,
-    submitted_at     DATETIME     NULL DEFAULT NULL COMMENT 'When customer uploaded screenshot',
+    verified_by         INT UNSIGNED DEFAULT NULL COMMENT 'Admin user_id who approved/rejected',
+    verified_at         DATETIME     NULL DEFAULT NULL,
+    verification_notes  TEXT         NULL DEFAULT NULL COMMENT 'Admin notes on verification decision',
+    receipt_number      VARCHAR(30)  NULL DEFAULT NULL COMMENT 'Generated when payment is approved',
+    submitted_at        DATETIME     NULL DEFAULT NULL COMMENT 'When customer uploaded screenshot',
     created_at       TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at       TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 
     UNIQUE KEY uniq_payments_booking (booking_id),
     INDEX idx_payments_status (payment_status),
     INDEX idx_payments_verified_by (verified_by),
+    UNIQUE KEY uniq_payments_receipt (receipt_number),
 
     CONSTRAINT fk_payments_booking
         FOREIGN KEY (booking_id) REFERENCES bookings(booking_id)

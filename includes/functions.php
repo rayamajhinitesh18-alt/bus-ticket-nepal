@@ -156,6 +156,46 @@ function generate_verification_code(): string
 }
 
 /**
+ * Generate a unique receipt number for approved payments.
+ */
+function generate_receipt_number(): string
+{
+    return 'RCP-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(3)));
+}
+
+/**
+ * Resolve payment proof file path (prefers payment_proof, falls back to screenshot_path).
+ */
+function payment_proof_path(?array $payment): ?string
+{
+    if (!$payment) {
+        return null;
+    }
+
+    $path = trim((string) ($payment['payment_proof'] ?? ''));
+    if ($path !== '') {
+        return $path;
+    }
+
+    $legacy = trim((string) ($payment['screenshot_path'] ?? ''));
+
+    return $legacy !== '' ? $legacy : null;
+}
+
+/**
+ * Build a public URL for an uploaded payment proof file.
+ */
+function payment_proof_url(?array $payment): ?string
+{
+    $path = payment_proof_path($payment);
+    if (!$path) {
+        return null;
+    }
+
+    return url(ltrim($path, '/'));
+}
+
+/**
  * Return JSON response and exit (for AJAX endpoints).
  */
 function json_response(array $data, int $status = 200): never

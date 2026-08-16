@@ -105,9 +105,21 @@ require_once __DIR__ . '/../includes/header.php';
                     <a href="<?= url('customer/bookings.php') ?>" class="btn btn-outline-primary">
                         <i class="bi bi-list-ul me-1"></i> View All Bookings
                     </a>
-                    <a href="<?= url('customer/search.php') ?>" class="btn btn-primary">
-                        <i class="bi bi-search me-1"></i> Book Another Trip
-                    </a>
+                    <div class="d-flex flex-wrap gap-2">
+                        <?php if (in_array($booking['payment_status'] ?? 'pending', ['pending', 'rejected'], true)
+                            && ($booking['booking_status'] ?? '') === 'pending') : ?>
+                            <a href="<?= url('customer/payment.php?booking_id=' . $bookingId) ?>" class="btn btn-success">
+                                <i class="bi bi-credit-card me-1"></i> Pay Now
+                            </a>
+                        <?php elseif (($booking['payment_status'] ?? '') === 'approved') : ?>
+                            <a href="<?= url('customer/ticket.php?booking_id=' . $bookingId) ?>" class="btn btn-success">
+                                <i class="bi bi-ticket-perforated me-1"></i> View Ticket
+                            </a>
+                        <?php endif; ?>
+                        <a href="<?= url('customer/search.php') ?>" class="btn btn-primary">
+                            <i class="bi bi-search me-1"></i> Book Another Trip
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>

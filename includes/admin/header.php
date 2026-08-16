@@ -16,6 +16,7 @@ $navItems = [
     'routes'    => ['label' => 'Routes', 'icon' => 'bi-signpost-split', 'url' => url('admin/routes.php')],
     'buses'     => ['label' => 'Buses', 'icon' => 'bi-bus-front', 'url' => url('admin/buses.php')],
     'trips'     => ['label' => 'Trips', 'icon' => 'bi-calendar-event', 'url' => url('admin/trips.php')],
+    'payments'  => ['label' => 'Payments', 'icon' => 'bi-credit-card', 'url' => url('admin/payments.php')],
 ];
 ?>
 <!DOCTYPE html>
